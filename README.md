@@ -68,12 +68,20 @@ Configure `frontend/.env` from `frontend/.env.example` (`VITE_API_URL=http://loc
 
 **Analysis:** Moving `DoctorPanel` to `React.lazy(() => import('./pages/DoctorPanel.jsx'))` wrapped in `<Suspense fallback="Loading doctor tools…">` splits the doctor-only UI into its own chunk (`DoctorPanel-DpwVrDW9.js`, `1.72 kB`), reducing the main entry bundle from `202.47 kB` to `202.08 kB` while deferring download of doctor code until a `doctor` user navigates to `/doctor`. As `DoctorPanel` grows with full queue controls in Task 4, patients never pay the initial download or parse cost for doctor tools.
 
-### Task 3 — Measurements & Analysis
-| Metric / Scenario | Cache Miss / Baseline | Cache Hit / Optimized | Notes |
+### Task 3 — API Design & Richardson Maturity Model
+| Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
-| _Pending Task 3 measurement_ | — | — | — |
+| `POST` | `/api/v1/auth/register` | Public | Register a patient (`bcrypt` hash, role always `patient`) |
+| `POST` | `/api/v1/auth/login` | Public | Verify password, issue 1h JWT (`{ id, role }`) |
+| `GET` | `/api/v1/doctors` | Public | List doctors with consultation fees |
+| `PATCH` | `/api/v1/doctors/:id` | Doctor | Toggle `isAvailable` |
+| `POST` | `/api/v1/appointments` | Patient | Book an appointment (`validateAppointment` + slot check) |
+| `GET` | `/api/v1/appointments/my` | Patient | List logged-in patient's appointments |
+| `PATCH` | `/api/v1/appointments/:id/cancel` | Owner only | Cancel own booked appointment (`403` if not owner) |
+| `PATCH` | `/api/v1/appointments/:id/status` | Doctor | Advance appointment to next status |
 
-**Analysis:** _To be documented upon completing Task 3._
+**Richardson Maturity Model Level:** **Level 2 (HTTP Verbs & Status Codes over Resources)**
+The MediSlot API models distinct resource URIs (`/api/v1/auth`, `/api/v1/doctors`, `/api/v1/appointments`), uses semantic HTTP methods (`GET`, `POST`, `PATCH`), and returns accurate HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`) across all outcomes. It stops at Level 2 rather than Level 3 because JSON responses do not embed HATEOAS hypermedia action links.
 
 ### Task 5 — Measurements & Analysis
 | Metric / Scenario | Baseline | After Implementation | Notes |
