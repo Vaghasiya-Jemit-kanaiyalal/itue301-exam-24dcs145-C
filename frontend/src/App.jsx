@@ -12,8 +12,14 @@ export default function App() {
   return (
     <BrowserRouter>
       <NavBar />
-      <main style={{ maxWidth: 960, margin: '2rem auto', padding: '0 1rem' }}>
-        <Suspense fallback={<p>Loading page...</p>}>
+      <main className="ms-main">
+        <Suspense
+          fallback={
+            <div className="ms-card" style={{ textAlign: 'center' }}>
+              <p className="ms-subtitle">Loading page...</p>
+            </div>
+          }
+        >
           <Routes>
             <Route path="/" element={<LoginPage />} />
             <Route

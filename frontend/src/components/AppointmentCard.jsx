@@ -1,9 +1,9 @@
 const STATUS_COLOR_MAP = {
-  booked: { backgroundColor: '#dbeafe', color: '#1d4ed8' },
-  'checked-in': { backgroundColor: '#ccfbf1', color: '#0f766e' },
-  'in-consultation': { backgroundColor: '#ffedd5', color: '#c2410c' },
-  completed: { backgroundColor: '#dcfce7', color: '#15803d' },
-  cancelled: { backgroundColor: '#e5e7eb', color: '#4b5563' },
+  booked: { backgroundColor: '#E5EEF5', color: '#1E4E75', borderColor: '#C5D8E8' },
+  'checked-in': { backgroundColor: '#DCECE8', color: '#135D53', borderColor: '#B8D8D0' },
+  'in-consultation': { backgroundColor: '#FAEAE3', color: '#B45334', borderColor: '#F0C8B8' },
+  completed: { backgroundColor: '#DCE8DF', color: '#163D35', borderColor: '#BBD1C1' },
+  cancelled: { backgroundColor: '#EFECE6', color: '#5C6461', borderColor: '#DDD7CC' },
 };
 
 function formatDateDDMMYYYY(value) {
@@ -39,15 +39,11 @@ export default function AppointmentCard({
 
   return (
     <article
+      className="ms-card-compact"
       style={{
-        backgroundColor: '#ffffff',
-        border: '1px solid #e5e7eb',
-        borderRadius: 10,
-        padding: '1rem 1.25rem',
         display: 'flex',
         flexDirection: 'column',
-        gap: '0.6rem',
-        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
+        gap: '0.75rem',
       }}
     >
       <div
@@ -57,20 +53,24 @@ export default function AppointmentCard({
           alignItems: 'center',
           gap: '0.75rem',
           flexWrap: 'wrap',
+          paddingBottom: '0.55rem',
+          borderBottom: '1px solid #E8E3D9',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <strong style={{ fontSize: '1rem' }}>{appointmentNo}</strong>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+          <strong style={{ fontSize: '1.02rem', color: '#163D35' }}>
+            {appointmentNo}
+          </strong>
           {visitType === 'video' && (
             <span
               style={{
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                padding: '0.15rem 0.5rem',
+                padding: '0.16rem 0.55rem',
                 borderRadius: 4,
-                backgroundColor: '#ede9fe',
-                color: '#6d28d9',
-                letterSpacing: '0.03em',
+                backgroundColor: '#D98262',
+                color: '#FFFFFF',
+                letterSpacing: '0.04em',
               }}
             >
               VIDEO
@@ -80,10 +80,12 @@ export default function AppointmentCard({
 
         <span
           style={{
-            ...badgeStyle,
+            backgroundColor: badgeStyle.backgroundColor,
+            color: badgeStyle.color,
+            border: `1px solid ${badgeStyle.borderColor}`,
             fontSize: '0.8rem',
             fontWeight: 600,
-            padding: '0.2rem 0.65rem',
+            padding: '0.2rem 0.7rem',
             borderRadius: 9999,
             textTransform: 'capitalize',
           }}
@@ -95,43 +97,42 @@ export default function AppointmentCard({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-          gap: '0.45rem 1rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))',
+          gap: '0.5rem 1rem',
           fontSize: '0.92rem',
-          color: '#374151',
+          color: '#252B29',
         }}
       >
         <div>
-          <strong>Doctor:</strong> {doctorName}
+          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Doctor</span>
+          <div style={{ fontWeight: 600 }}>{doctorName}</div>
         </div>
         <div>
-          <strong>Date:</strong> {formatDateDDMMYYYY(date)}
+          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Date</span>
+          <div style={{ fontWeight: 600 }}>{formatDateDDMMYYYY(date)}</div>
         </div>
         <div>
-          <strong>Time Slot:</strong> {timeSlot}
+          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Time Slot</span>
+          <div style={{ fontWeight: 600 }}>{timeSlot}</div>
         </div>
         <div>
-          <strong>Visit Type:</strong> {visitType}
+          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Visit Type</span>
+          <div style={{ fontWeight: 600, textTransform: 'capitalize' }}>
+            {visitType}
+          </div>
         </div>
         <div>
-          <strong>Fee:</strong> ₹{fee}
+          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Fee</span>
+          <div style={{ fontWeight: 700, color: '#163D35' }}>₹{fee}</div>
         </div>
       </div>
 
       {status === 'booked' && typeof onCancel === 'function' && (
-        <div style={{ marginTop: '0.25rem' }}>
+        <div style={{ paddingTop: '0.2rem' }}>
           <button
             type="button"
             onClick={() => onCancel(appointmentNo)}
-            style={{
-              padding: '0.4rem 0.85rem',
-              borderRadius: 6,
-              border: 'none',
-              backgroundColor: '#dc2626',
-              color: '#ffffff',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="ms-btn-danger-outline"
           >
             Cancel
           </button>

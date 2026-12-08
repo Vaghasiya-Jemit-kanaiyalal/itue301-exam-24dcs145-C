@@ -1,8 +1,8 @@
 export default function DoctorPanel() {
   return (
-    <section>
-      <h1>Doctor Panel</h1>
-      <p style={{ marginTop: '0.5rem', color: '#4b5563' }}>
+    <section className="ms-card">
+      <h1 className="ms-heading">Doctor Panel</h1>
+      <p className="ms-subtitle">
         Lazy-loaded Doctor Panel (role: doctor).
       </p>
     </section>

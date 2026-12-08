@@ -18,34 +18,53 @@ export default function LoginPage() {
 
   if (token) {
     return (
-      <section
-        style={{
-          maxWidth: 480,
-          margin: '2rem auto',
-          backgroundColor: '#ffffff',
-          padding: '1.5rem',
-          borderRadius: 10,
-          border: '1px solid #e5e7eb',
-        }}
-      >
-        <h1 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-          Welcome back, {user?.name || 'User'}
-        </h1>
-        <p style={{ color: '#4b5563', marginBottom: '1rem' }}>
-          Signed in as <strong>{role}</strong>.
+      <section className="ms-card" style={{ maxWidth: 520, margin: '2rem auto' }}>
+        <span
+          style={{
+            display: 'inline-block',
+            backgroundColor: '#DCE8DF',
+            color: '#163D35',
+            padding: '0.25rem 0.7rem',
+            borderRadius: 9999,
+            fontSize: '0.8rem',
+            fontWeight: 700,
+            marginBottom: '0.75rem',
+          }}
+        >
+          Signed In · {role}
+        </span>
+        <h1 className="ms-heading">Welcome back, {user?.name || 'User'}</h1>
+        <p className="ms-subtitle" style={{ marginBottom: '1.25rem' }}>
+          Manage your clinic bookings or visit workflow from the links below.
         </p>
+
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <Link to="/book" style={{ color: '#2563eb', fontWeight: 600 }}>
+          <Link
+            to="/book"
+            className="ms-btn-primary"
+            style={{ textDecoration: 'none' }}
+          >
             Book Appointment
           </Link>
           <Link
             to="/my-appointments"
-            style={{ color: '#2563eb', fontWeight: 600 }}
+            style={{
+              textDecoration: 'none',
+              padding: '0.68rem 1.1rem',
+              borderRadius: 8,
+              backgroundColor: '#DCE8DF',
+              color: '#163D35',
+              fontWeight: 600,
+            }}
           >
             My Appointments
           </Link>
           {role === 'doctor' && (
-            <Link to="/doctor" style={{ color: '#2563eb', fontWeight: 600 }}>
+            <Link
+              to="/doctor"
+              className="ms-btn-accent"
+              style={{ textDecoration: 'none', padding: '0.68rem 1.1rem' }}
+            >
               Doctor Panel
             </Link>
           )}
@@ -82,74 +101,77 @@ export default function LoginPage() {
 
   return (
     <section
+      className="ms-card"
       style={{
-        maxWidth: 440,
-        margin: '1.5rem auto',
-        backgroundColor: '#ffffff',
-        padding: '1.75rem',
-        borderRadius: 10,
-        border: '1px solid #e5e7eb',
+        maxWidth: 460,
+        margin: '1.75rem auto',
       }}
     >
-      <h1 style={{ fontSize: '1.5rem', marginBottom: '0.35rem' }}>
+      <div
+        style={{
+          display: 'inline-block',
+          backgroundColor: '#DCE8DF',
+          color: '#163D35',
+          fontSize: '0.78rem',
+          fontWeight: 700,
+          padding: '0.22rem 0.65rem',
+          borderRadius: 9999,
+          marginBottom: '0.65rem',
+          letterSpacing: '0.02em',
+        }}
+      >
+        MEDISLOT CLINIC PORTAL
+      </div>
+
+      <h1 className="ms-heading">
         {mode === 'login' ? 'Sign in to MediSlot' : 'Create MediSlot Account'}
       </h1>
-      <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
-        Book and track clinic appointments easily.
+      <p className="ms-subtitle" style={{ marginBottom: '1.25rem' }}>
+        Book and track clinic appointments without waiting in line.
       </p>
 
       {error && (
-        <p
-          role="alert"
-          style={{
-            backgroundColor: '#fee2e2',
-            color: '#b91c1c',
-            padding: '0.6rem 0.75rem',
-            borderRadius: 6,
-            marginBottom: '1rem',
-            fontSize: '0.9rem',
-          }}
-        >
+        <p role="alert" className="ms-alert-error" style={{ marginBottom: '1rem' }}>
           {error}
         </p>
       )}
 
       <form
         onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}
       >
         {mode === 'register' && (
           <>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <label className="ms-field">
               <span>Full Name</span>
               <input
                 type="text"
+                className="ms-input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
                 placeholder="Aarav Mehta"
-                style={{ padding: '0.5rem 0.65rem', borderRadius: 6, border: '1px solid #d1d5db' }}
               />
             </label>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <label className="ms-field">
               <span>Phone</span>
               <input
                 type="tel"
+                className="ms-input"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required
                 placeholder="9876543210"
-                style={{ padding: '0.5rem 0.65rem', borderRadius: 6, border: '1px solid #d1d5db' }}
               />
             </label>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <label className="ms-field">
               <span>Role</span>
               <select
+                className="ms-select"
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                style={{ padding: '0.5rem 0.65rem', borderRadius: 6, border: '1px solid #d1d5db' }}
               >
                 <option value="patient">Patient</option>
                 <option value="doctor">Doctor</option>
@@ -159,44 +181,36 @@ export default function LoginPage() {
           </>
         )}
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <label className="ms-field">
           <span>Email</span>
           <input
             type="email"
+            className="ms-input"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
             placeholder="you@example.com"
-            style={{ padding: '0.5rem 0.65rem', borderRadius: 6, border: '1px solid #d1d5db' }}
           />
         </label>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <label className="ms-field">
           <span>Password</span>
           <input
             type="password"
+            className="ms-input"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={6}
             placeholder="Minimum 6 characters"
-            style={{ padding: '0.5rem 0.65rem', borderRadius: 6, border: '1px solid #d1d5db' }}
           />
         </label>
 
         <button
           type="submit"
           disabled={loading}
-          style={{
-            marginTop: '0.25rem',
-            padding: '0.6rem',
-            borderRadius: 6,
-            border: 'none',
-            backgroundColor: loading ? '#93c5fd' : '#2563eb',
-            color: '#ffffff',
-            fontWeight: 600,
-            cursor: loading ? 'not-allowed' : 'pointer',
-          }}
+          className="ms-btn-primary"
+          style={{ marginTop: '0.25rem' }}
         >
           {loading
             ? 'Please wait...'
@@ -206,21 +220,22 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p style={{ marginTop: '1rem', fontSize: '0.9rem', color: '#4b5563' }}>
+      <p
+        style={{
+          marginTop: '1.15rem',
+          paddingTop: '1rem',
+          borderTop: '1px solid #E8E3D9',
+          fontSize: '0.9rem',
+          color: '#5C6461',
+        }}
+      >
         {mode === 'login' ? "Don't have an account? " : 'Already registered? '}
         <button
           type="button"
+          className="ms-btn-link"
           onClick={() => {
             setError('');
             setMode(mode === 'login' ? 'register' : 'login');
-          }}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: '#2563eb',
-            fontWeight: 600,
-            cursor: 'pointer',
-            padding: 0,
           }}
         >
           {mode === 'login' ? 'Register' : 'Login'}
