@@ -1,9 +1,25 @@
 import mongoose from 'mongoose';
 import Doctor from '../database/models/Doctor.js';
+import cache, {
+  DOCTORS_CACHE_KEY,
+  DOCTORS_CACHE_TTL_SECONDS,
+} from '../cache/cache.js';
 
 export async function getDoctors(_req, res, next) {
   try {
+    const cachedDoctors = cache.get(DOCTORS_CACHE_KEY);
+    if (cachedDoctors) {
+      res.set('X-Cache', 'HIT');
+      return res.status(200).json({
+        success: true,
+        doctors: cachedDoctors,
+      });
+    }
+
     const doctors = await Doctor.find().sort({ name: 1 }).lean();
+    cache.set(DOCTORS_CACHE_KEY, doctors, DOCTORS_CACHE_TTL_SECONDS);
+
+    res.set('X-Cache', 'MISS');
     return res.status(200).json({
       success: true,
       doctors,
@@ -37,6 +53,7 @@ export async function toggleDoctorAvailability(req, res, next) {
         : !doctor.isAvailable;
 
     await doctor.save();
+    cache.del(DOCTORS_CACHE_KEY);
 
     return res.status(200).json({
       success: true,

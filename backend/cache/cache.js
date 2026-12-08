@@ -1,6 +1,11 @@
 import NodeCache from 'node-cache';
 
-const stdTTL = Number(process.env.CACHE_TTL_SECONDS) || 300;
-const cache = new NodeCache({ stdTTL, checkperiod: 60 });
+export const DOCTORS_CACHE_KEY = 'doctors:all';
+export const DOCTORS_CACHE_TTL_SECONDS = 60;
+
+const cache = new NodeCache({
+  stdTTL: DOCTORS_CACHE_TTL_SECONDS,
+  checkperiod: 30,
+});
 
 export default cache;
