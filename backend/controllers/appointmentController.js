@@ -2,7 +2,10 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Appointment from '../database/models/Appointment.js';
 import Doctor from '../database/models/Doctor.js';
-import { calculateAppointmentFee } from '../utils/appointmentRules.js';
+import {
+  calculateAppointmentFee,
+  normalizeUtcMidnightDate,
+} from '../utils/appointmentRules.js';
 
 const NEXT_STATUS_MAP = Object.freeze({
   booked: 'checked-in',
@@ -11,32 +14,28 @@ const NEXT_STATUS_MAP = Object.freeze({
 });
 
 function generateAppointmentNo() {
-  const token = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return `MS-${Date.now().toString(36).toUpperCase()}-${token}`;
+  const randomDigits = crypto.randomInt(1000, 9999);
+  return `MS${Date.now()}${randomDigits}`;
 }
 
 export async function createAppointment(req, res, next) {
   try {
     const { doctorId, date, timeSlot, visitType } = req.body;
+    const normalizedDate = normalizeUtcMidnightDate(date);
 
     const doctor = await Doctor.findById(doctorId);
-    if (!doctor) {
-      return res.status(404).json({
+    if (!doctor || !doctor.isAvailable) {
+      return res.status(400).json({
         success: false,
-        message: 'Doctor not found',
-      });
-    }
-
-    if (!doctor.isAvailable) {
-      return res.status(409).json({
-        success: false,
-        message: 'Selected doctor is currently unavailable',
+        message: !doctor
+          ? 'Doctor does not exist'
+          : 'Selected doctor is currently not available',
       });
     }
 
     const conflict = await Appointment.findOne({
       doctorId,
-      date: date.trim(),
+      date: normalizedDate,
       timeSlot,
       status: { $ne: 'cancelled' },
     }).lean();
@@ -48,13 +47,14 @@ export async function createAppointment(req, res, next) {
       });
     }
 
+    // Always compute fee server-side; ignore any fee sent by client
     const fee = calculateAppointmentFee(doctor.consultationFee, visitType);
 
     const created = await Appointment.create({
       appointmentNo: generateAppointmentNo(),
       patientId: req.user.id,
       doctorId,
-      date: date.trim(),
+      date: normalizedDate,
       timeSlot,
       visitType,
       fee,
@@ -62,7 +62,7 @@ export async function createAppointment(req, res, next) {
     });
 
     const appointment = await Appointment.findById(created._id)
-      .populate('doctorId', 'name specialization consultationFee')
+      .populate('doctorId', 'name specialization')
       .lean();
 
     return res.status(201).json({
@@ -77,8 +77,8 @@ export async function createAppointment(req, res, next) {
 export async function getMyAppointments(req, res, next) {
   try {
     const appointments = await Appointment.find({ patientId: req.user.id })
-      .populate('doctorId', 'name specialization consultationFee')
       .sort({ date: -1, timeSlot: 1 })
+      .populate('doctorId', 'name specialization')
       .lean();
 
     return res.status(200).json({
@@ -118,14 +118,14 @@ export async function cancelAppointment(req, res, next) {
     if (appointment.status !== 'booked') {
       return res.status(400).json({
         success: false,
-        message: `Cannot cancel appointment with status '${appointment.status}'`,
+        message: `Only booked appointments can be cancelled (current status: '${appointment.status}')`,
       });
     }
 
     appointment.status = 'cancelled';
     await appointment.save();
 
-    await appointment.populate('doctorId', 'name specialization consultationFee');
+    await appointment.populate('doctorId', 'name specialization');
 
     return res.status(200).json({
       success: true,
@@ -165,14 +165,14 @@ export async function advanceAppointmentStatus(req, res, next) {
     if (req.body?.status && req.body.status !== expectedNext) {
       return res.status(400).json({
         success: false,
-        message: `Invalid status transition: expected '${expectedNext}'`,
+        message: `Invalid status move from '${appointment.status}' to '${req.body.status}'. Next allowed status is '${expectedNext}'.`,
       });
     }
 
     appointment.status = expectedNext;
     await appointment.save();
 
-    await appointment.populate('doctorId', 'name specialization consultationFee');
+    await appointment.populate('doctorId', 'name specialization');
     await appointment.populate('patientId', 'name email phone');
 
     return res.status(200).json({

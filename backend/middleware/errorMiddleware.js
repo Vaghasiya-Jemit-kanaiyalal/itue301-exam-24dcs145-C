@@ -5,27 +5,41 @@ export function notFound(req, res) {
   });
 }
 
+function formatDuplicateKeyMessage(err) {
+  const keys = Object.keys(err.keyPattern || err.keyValue || {});
+  if (keys.includes('email')) {
+    return 'Email is already registered';
+  }
+  if (keys.includes('doctorId') || keys.includes('timeSlot')) {
+    return 'This doctor and time slot are already booked';
+  }
+  if (keys.includes('appointmentNo')) {
+    return 'Duplicate appointment number';
+  }
+  return 'Duplicate value violates unique constraint';
+}
+
 export function errorHandler(err, _req, res, _next) {
   if (err?.name === 'ValidationError') {
-    const firstMessage =
-      Object.values(err.errors || {})[0]?.message || 'Validation error';
+    const errors = Object.values(err.errors || {}).map((item) => item.message);
     return res.status(400).json({
       success: false,
-      message: firstMessage,
+      message: errors.join('; ') || 'Validation failed',
+      errors,
     });
   }
 
   if (err?.name === 'CastError') {
     return res.status(400).json({
       success: false,
-      message: 'Invalid resource identifier',
+      message: `Invalid ${err.path || 'resource'} ID format`,
     });
   }
 
   if (err?.code === 11000) {
     return res.status(409).json({
       success: false,
-      message: 'Resource already exists or slot is already booked',
+      message: formatDuplicateKeyMessage(err),
     });
   }
 

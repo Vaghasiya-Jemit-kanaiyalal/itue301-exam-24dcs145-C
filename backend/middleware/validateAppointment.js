@@ -1,36 +1,26 @@
 import mongoose from 'mongoose';
-import { ALLOWED_TIME_SLOTS, VISIT_TYPES } from '../utils/appointmentRules.js';
+import {
+  ALLOWED_TIME_SLOTS,
+  VISIT_TYPES,
+  normalizeUtcMidnightDate,
+} from '../utils/appointmentRules.js';
 
 function isValidFutureOrTodayDate(dateStr) {
-  if (typeof dateStr !== 'string') return false;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
-  if (!match) return false;
-
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-  if (
-    parsed.getUTCFullYear() !== year ||
-    parsed.getUTCMonth() + 1 !== month ||
-    parsed.getUTCDate() !== day
-  ) {
-    return false;
-  }
+  const utcDate = normalizeUtcMidnightDate(dateStr);
+  if (!utcDate) return false;
 
   const now = new Date();
-  const todayLocal = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
-  ].join('-');
+  const todayUtc = new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
+  );
 
-  return dateStr.trim() >= todayLocal;
+  return utcDate.getTime() >= todayUtc.getTime();
 }
 
 export function validateAppointment(req, res, next) {
-  const { doctorId, date, timeSlot, visitType } = req.body || {};
+  const body = req.body || {};
+  const { doctorId, date, timeSlot } = body;
+  const visitType = body.visitType ?? 'in-person';
 
   if (!doctorId || !mongoose.isValidObjectId(doctorId)) {
     return res.status(400).json({
@@ -60,5 +50,6 @@ export function validateAppointment(req, res, next) {
     });
   }
 
+  req.body.visitType = visitType;
   return next();
 }
