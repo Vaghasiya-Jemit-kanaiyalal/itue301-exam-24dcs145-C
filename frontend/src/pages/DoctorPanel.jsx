@@ -56,9 +56,8 @@ export default function DoctorPanel() {
               style={{
                 backgroundColor: '#F8F6F0',
                 border: '1px solid #E8E3D9',
-                borderLeft: '4px solid #D98262',
                 borderRadius: 8,
-                padding: '0.75rem 0.9rem',
+                padding: '0.85rem 1rem',
               }}
             >
               <strong

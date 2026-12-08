@@ -164,11 +164,37 @@ a {
 .ms-highlight-box {
   background-color: var(--ms-secondary);
   border: 1px solid #C6D8CB;
-  border-left: 4px solid var(--ms-accent);
   border-radius: 8px;
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   color: var(--ms-primary);
   font-weight: 600;
+}
+
+.ms-nav-link {
+  color: #DCE8DF;
+  background-color: transparent;
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.93rem;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.ms-nav-link:hover {
+  background-color: rgba(220, 232, 223, 0.16);
+  color: #FFFFFF;
+}
+
+.ms-nav-link-active {
+  background-color: #DCE8DF;
+  color: #163D35;
+  font-weight: 700;
+}
+
+.ms-nav-link-active:hover {
+  background-color: #CEE0D3;
+  color: #163D35;
 }
 
 .ms-alert-error {

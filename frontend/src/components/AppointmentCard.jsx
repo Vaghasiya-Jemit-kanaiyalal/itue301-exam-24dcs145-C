@@ -53,8 +53,6 @@ export default function AppointmentCard({
           alignItems: 'center',
           gap: '0.75rem',
           flexWrap: 'wrap',
-          paddingBottom: '0.55rem',
-          borderBottom: '1px solid #E8E3D9',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>

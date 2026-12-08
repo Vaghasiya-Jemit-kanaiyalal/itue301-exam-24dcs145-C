@@ -11,28 +11,17 @@ export default function NavBar() {
     navigate('/');
   };
 
-  const navLinkStyle = (path) => {
-    const isActive = location.pathname === path;
-    return {
-      color: isActive ? '#FFFFFF' : '#DCE8DF',
-      backgroundColor: isActive ? 'rgba(217, 130, 98, 0.24)' : 'transparent',
-      borderBottom: isActive ? '2px solid #D98262' : '2px solid transparent',
-      padding: '0.35rem 0.65rem',
-      borderRadius: 6,
-      textDecoration: 'none',
-      fontWeight: isActive ? 600 : 500,
-      fontSize: '0.93rem',
-      transition: 'background-color 0.15s ease, color 0.15s ease',
-    };
-  };
+  const getLinkClass = (path) =>
+    location.pathname === path
+      ? 'ms-nav-link ms-nav-link-active'
+      : 'ms-nav-link';
 
   return (
     <header
       style={{
         backgroundColor: '#163D35',
         color: '#FFFFFF',
-        borderBottom: '3px solid #D98262',
-        padding: '0.85rem 1.5rem',
+        padding: '0.9rem 1.5rem',
       }}
     >
       <nav
@@ -50,7 +39,7 @@ export default function NavBar() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.85rem',
+            gap: '0.75rem',
             flexWrap: 'wrap',
           }}
         >
@@ -71,8 +60,8 @@ export default function NavBar() {
             <span
               style={{
                 display: 'inline-block',
-                width: 10,
-                height: 10,
+                width: 9,
+                height: 9,
                 borderRadius: '50%',
                 backgroundColor: '#D98262',
               }}
@@ -81,24 +70,24 @@ export default function NavBar() {
           </Link>
 
           {!token && (
-            <Link to="/" style={navLinkStyle('/')}>
+            <Link to="/" className={getLinkClass('/')}>
               Login
             </Link>
           )}
 
           {token && (
             <>
-              <Link to="/book" style={navLinkStyle('/book')}>
+              <Link to="/book" className={getLinkClass('/book')}>
                 Book Appointment
               </Link>
               <Link
                 to="/my-appointments"
-                style={navLinkStyle('/my-appointments')}
+                className={getLinkClass('/my-appointments')}
               >
                 My Appointments
               </Link>
               {role === 'doctor' && (
-                <Link to="/doctor" style={navLinkStyle('/doctor')}>
+                <Link to="/doctor" className={getLinkClass('/doctor')}>
                   Doctor Panel
                 </Link>
               )}
@@ -113,7 +102,7 @@ export default function NavBar() {
                 fontSize: '0.85rem',
                 backgroundColor: '#DCE8DF',
                 color: '#163D35',
-                padding: '0.25rem 0.65rem',
+                padding: '0.28rem 0.7rem',
                 borderRadius: 9999,
                 fontWeight: 600,
               }}

@@ -17,13 +17,13 @@ export default function LoginPage() {
 
   if (token) {
     return (
-      <section className="ms-card" style={{ maxWidth: 520, margin: '2rem auto' }}>
+      <section className="ms-card" style={{ maxWidth: 540, margin: '2.5rem auto', textAlign: 'center' }}>
         <span
           style={{
             display: 'inline-block',
             backgroundColor: '#DCE8DF',
             color: '#163D35',
-            padding: '0.25rem 0.7rem',
+            padding: '0.25rem 0.75rem',
             borderRadius: 9999,
             fontSize: '0.8rem',
             fontWeight: 700,
@@ -33,11 +33,11 @@ export default function LoginPage() {
           Signed In · {role}
         </span>
         <h1 className="ms-heading">Welcome back, {user?.name || 'User'}</h1>
-        <p className="ms-subtitle" style={{ marginBottom: '1.25rem' }}>
-          Manage your clinic bookings or visit workflow from the links below.
+        <p className="ms-subtitle" style={{ marginBottom: '1.35rem' }}>
+          Manage your clinic bookings or visit workflow below.
         </p>
 
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
           <Link
             to="/book"
             className="ms-btn-primary"
@@ -72,6 +72,11 @@ export default function LoginPage() {
     );
   }
 
+  const switchMode = (nextMode) => {
+    setError('');
+    setMode(nextMode);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -98,36 +103,86 @@ export default function LoginPage() {
     }
   };
 
+  const tabButtonStyle = (active) => ({
+    flex: 1,
+    padding: '0.58rem 0.75rem',
+    border: 'none',
+    borderRadius: 8,
+    backgroundColor: active ? '#DCE8DF' : 'transparent',
+    color: active ? '#163D35' : '#252B29',
+    fontWeight: active ? 700 : 600,
+    fontSize: '0.94rem',
+    cursor: 'pointer',
+    transition: 'background-color 0.15s ease, color 0.15s ease',
+  });
+
+  const roundedInputStyle = {
+    padding: '0.68rem 0.95rem',
+    borderRadius: 12,
+    border: '1px solid #E8E3D9',
+    backgroundColor: '#FFFFFF',
+    color: '#252B29',
+    fontSize: '0.95rem',
+    outline: 'none',
+  };
+
   return (
     <section
-      className="ms-card"
       style={{
-        maxWidth: 460,
-        margin: '1.75rem auto',
+        maxWidth: 480,
+        width: '100%',
+        margin: '2.25rem auto',
+        backgroundColor: '#FFFFFF',
+        border: '1px solid #E8E3D9',
+        borderRadius: 12,
+        padding: '2.25rem 2.25rem',
+        boxShadow: '0 8px 24px rgba(37, 43, 41, 0.08)',
       }}
     >
-      <div
+      <h1
         style={{
-          display: 'inline-block',
-          backgroundColor: '#DCE8DF',
-          color: '#163D35',
-          fontSize: '0.78rem',
+          textAlign: 'center',
+          fontFamily: 'Georgia, Cambria, "Times New Roman", serif',
+          fontSize: '1.85rem',
           fontWeight: 700,
-          padding: '0.22rem 0.65rem',
-          borderRadius: 9999,
-          marginBottom: '0.65rem',
-          letterSpacing: '0.02em',
+          color: '#163D35',
+          marginBottom: '1.4rem',
         }}
       >
-        MEDISLOT CLINIC PORTAL
-      </div>
-
-      <h1 className="ms-heading">
-        {mode === 'login' ? 'Sign in to MediSlot' : 'Create MediSlot Account'}
+        MediSlot
       </h1>
-      <p className="ms-subtitle" style={{ marginBottom: '1.25rem' }}>
-        Book and track clinic appointments without waiting in line.
-      </p>
+
+      <div
+        role="tablist"
+        aria-label="Authentication mode"
+        style={{
+          display: 'flex',
+          backgroundColor: '#F8F6F0',
+          border: '1px solid #E8E3D9',
+          borderRadius: 10,
+          padding: 3,
+          marginBottom: '1.35rem',
+        }}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'login'}
+          onClick={() => switchMode('login')}
+          style={tabButtonStyle(mode === 'login')}
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'register'}
+          onClick={() => switchMode('register')}
+          style={tabButtonStyle(mode === 'register')}
+        >
+          Sign up
+        </button>
+      </div>
 
       {error && (
         <p role="alert" className="ms-alert-error" style={{ marginBottom: '1rem' }}>
@@ -137,7 +192,7 @@ export default function LoginPage() {
 
       <form
         onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
       >
         {mode === 'register' && (
           <>
@@ -145,7 +200,7 @@ export default function LoginPage() {
               <span>Full Name</span>
               <input
                 type="text"
-                className="ms-input"
+                style={roundedInputStyle}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
@@ -154,10 +209,10 @@ export default function LoginPage() {
             </label>
 
             <label className="ms-field">
-              <span>Phone</span>
+              <span>Phone (10 digits)</span>
               <input
                 type="tel"
-                className="ms-input"
+                style={roundedInputStyle}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required
@@ -168,14 +223,13 @@ export default function LoginPage() {
         )}
 
         <label className="ms-field">
-          <span>Email</span>
+          <span>Email Address</span>
           <input
             type="email"
-            className="ms-input"
+            style={roundedInputStyle}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            placeholder="you@example.com"
           />
         </label>
 
@@ -183,48 +237,55 @@ export default function LoginPage() {
           <span>Password</span>
           <input
             type="password"
-            className="ms-input"
+            style={roundedInputStyle}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={6}
-            placeholder="Minimum 6 characters"
           />
         </label>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="ms-btn-primary"
-          style={{ marginTop: '0.25rem' }}
-        >
-          {loading
-            ? 'Please wait...'
-            : mode === 'login'
-              ? 'Login'
-              : 'Register'}
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '0.35rem' }}>
+          <button
+            type="submit"
+            disabled={loading}
+            className="ms-btn-primary"
+            style={{ minWidth: 150, padding: '0.68rem 1.75rem' }}
+          >
+            {loading
+              ? 'Please wait...'
+              : mode === 'login'
+                ? 'Login'
+                : 'Signup'}
+          </button>
+        </div>
       </form>
 
       <p
         style={{
-          marginTop: '1.15rem',
-          paddingTop: '1rem',
-          borderTop: '1px solid #E8E3D9',
+          marginTop: '1.35rem',
+          textAlign: 'center',
           fontSize: '0.9rem',
-          color: '#5C6461',
+          color: '#252B29',
         }}
       >
-        {mode === 'login' ? "Don't have an account? " : 'Already registered? '}
+        {mode === 'login' ? "Don't Have Account? " : 'Already Have Account? '}
         <button
           type="button"
-          className="ms-btn-link"
-          onClick={() => {
-            setError('');
-            setMode(mode === 'login' ? 'register' : 'login');
+          onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#D98262',
+            fontWeight: 600,
+            textDecoration: 'underline',
+            textUnderlineOffset: 3,
+            cursor: 'pointer',
+            padding: 0,
+            fontSize: 'inherit',
           }}
         >
-          {mode === 'login' ? 'Register' : 'Login'}
+          {mode === 'login' ? 'Signup' : 'Sign In'}
         </button>
       </p>
     </section>
