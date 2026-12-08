@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const ALLOWED_TIME_SLOTS = [
   '09:00',
@@ -21,6 +22,9 @@ function computePayableFee(consultationFee, visitType) {
 }
 
 export default function BookAppointmentPage() {
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [fetchError, setFetchError] = useState('');
@@ -41,7 +45,7 @@ export default function BookAppointmentPage() {
       setLoadingDoctors(true);
       setFetchError('');
       try {
-        const data = await apiRequest('/doctors');
+        const data = await apiRequest('/doctors', { token });
         const list = Array.isArray(data) ? data : data.doctors || [];
         if (!active) return;
         setDoctors(list);
@@ -50,9 +54,13 @@ export default function BookAppointmentPage() {
           setDoctorId(firstAvailable._id);
         }
       } catch (err) {
-        if (active) {
-          setFetchError(err.message || 'Failed to load doctors');
+        if (!active) return;
+        if (err.status === 401) {
+          logout();
+          navigate('/', { replace: true });
+          return;
         }
+        setFetchError(err.message || 'Failed to load doctors');
       } finally {
         if (active) {
           setLoadingDoctors(false);
@@ -64,7 +72,7 @@ export default function BookAppointmentPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [token, logout, navigate]);
 
   // Derived during render (not stored in separate state)
   const selectedDoctor = doctors.find((doc) => doc._id === doctorId);
@@ -86,6 +94,7 @@ export default function BookAppointmentPage() {
     try {
       const data = await apiRequest('/appointments', {
         method: 'POST',
+        token,
         body: JSON.stringify({
           doctorId,
           date,
@@ -95,6 +104,11 @@ export default function BookAppointmentPage() {
       });
       setBookedAppointment(data.appointment || data);
     } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
       setSubmitError(err.message || 'Could not book appointment');
     } finally {
       setSubmitting(false);
@@ -149,9 +163,9 @@ export default function BookAppointmentPage() {
 
       {bookedAppointment && (
         <div className="ms-alert-success" style={{ marginBottom: '1rem' }}>
-          <strong>Appointment confirmed!</strong>{' '}
+          <strong>Appointment booked!</strong>{' '}
           {bookedAppointment.appointmentNo
-            ? `Ref: ${bookedAppointment.appointmentNo}`
+            ? `Appointment No: ${bookedAppointment.appointmentNo}`
             : ''}{' '}
           <Link
             to="/my-appointments"
