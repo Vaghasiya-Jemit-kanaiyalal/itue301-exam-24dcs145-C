@@ -28,6 +28,16 @@ Exact MongoDB collection names:
    MONGO_URI=mongodb://127.0.0.1:27017/medislot
    JWT_SECRET=your_secure_jwt_secret
    ```
+4. Seed initial doctors (3 available + 1 unavailable):
+   ```bash
+   cd backend
+   npm run seed
+   ```
+5. To create a doctor login account, register normally via `POST /api/v1/auth/register`, then update the role directly in MongoDB (`mongosh`):
+   ```javascript
+   use medislot
+   db.User.updateOne({ email: "doctor@medislot.com" }, { $set: { role: "doctor" } })
+   ```
 
 ## Running the Project
 
@@ -82,6 +92,20 @@ Configure `frontend/.env` from `frontend/.env.example` (`VITE_API_URL=http://loc
 
 **Richardson Maturity Model Level:** **Level 2 (HTTP Verbs & Status Codes over Resources)**
 The MediSlot API models distinct resource URIs (`/api/v1/auth`, `/api/v1/doctors`, `/api/v1/appointments`), uses semantic HTTP methods (`GET`, `POST`, `PATCH`), and returns accurate HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`) across all outcomes. It stops at Level 2 rather than Level 3 because JSON responses do not embed HATEOAS hypermedia action links.
+
+### Task 4 — Schema Rules, Compound Indexes & Error Mapping
+- **Compound Indexes on `Appointment`:**
+  - `{ doctorId: 1, date: 1, timeSlot: 1 }` (partial unique index for non-cancelled statuses so cancelled slots can be rebooked).
+  - `{ patientId: 1, date: -1 }` (optimizes `GET /api/v1/appointments/my` newest-first sorting).
+- **Mapped Mongoose Error Example (`ValidationError` → `400`):**
+  ```json
+  {
+    "success": false,
+    "message": "Phone must be a 10-digit number",
+    "errors": ["Phone must be a 10-digit number"]
+  }
+  ```
+- **Duplicate Key (`11000` → `409`) & Invalid ObjectId (`CastError` → `400`):** Both are intercepted in `errorMiddleware.js` and returned as `{ "success": false, "message": "..." }` with no raw Mongoose stack traces.
 
 ### Task 5 — Measurements & Analysis
 | Metric / Scenario | Baseline | After Implementation | Notes |
