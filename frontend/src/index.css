@@ -481,3 +481,76 @@ a {
     height: 340px;
   }
 }
+
+.ms-book-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.ms-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.ms-slot-pill {
+  padding: 0.55rem 0.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--ms-border);
+  background-color: #FFFFFF;
+  color: var(--ms-text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ms-slot-pill:hover {
+  border-color: var(--ms-primary);
+  background-color: var(--ms-bg);
+}
+
+.ms-slot-pill-active {
+  background-color: var(--ms-primary);
+  border-color: var(--ms-primary);
+  color: #FFFFFF;
+}
+
+.ms-visit-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.ms-visit-option {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--ms-border);
+  background-color: #FFFFFF;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ms-visit-option-active {
+  background-color: var(--ms-secondary);
+  border-color: var(--ms-primary);
+}
+
+@media (max-width: 860px) {
+  .ms-book-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .ms-slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ms-visit-toggle {
+    grid-template-columns: 1fr;
+  }
+}

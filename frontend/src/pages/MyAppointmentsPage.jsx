@@ -88,7 +88,7 @@ export default function MyAppointmentsPage() {
     } catch (err) {
       if (err.status === 401) {
         logout();
-        navigate('/', { replace: true });
+        navigate('/login', { replace: true });
         return;
       }
       setActionError(err.message || 'Could not cancel appointment');
@@ -101,8 +101,11 @@ export default function MyAppointmentsPage() {
       (visitTypeFilter === 'All' || a.visitType === visitTypeFilter)
   );
 
+  const bookedCount = appointments.filter((a) => a.status === 'booked').length;
+  const completedCount = appointments.filter((a) => a.status === 'completed').length;
+
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+    <section style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
       <div
         className="ms-card"
         style={{
@@ -110,7 +113,7 @@ export default function MyAppointmentsPage() {
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '1rem',
+          gap: '1.25rem',
         }}
       >
         <div>
@@ -119,30 +122,58 @@ export default function MyAppointmentsPage() {
               display: 'inline-block',
               backgroundColor: '#DCE8DF',
               color: '#163D35',
-              fontSize: '0.78rem',
+              fontSize: '0.76rem',
               fontWeight: 700,
-              padding: '0.2rem 0.65rem',
+              letterSpacing: '0.06em',
+              padding: '0.24rem 0.72rem',
               borderRadius: 9999,
               marginBottom: '0.5rem',
             }}
           >
             PATIENT APPOINTMENTS
           </span>
-          <h1 className="ms-heading">My Appointments</h1>
+          <h1 className="ms-serif" style={{ fontSize: '2rem', color: '#163D35' }}>
+            My Appointments
+          </h1>
           <p className="ms-subtitle">
             Track upcoming visits, consultation fees, and appointment status.
           </p>
         </div>
 
-        <Link
-          to="/book"
-          className="ms-btn-primary"
-          style={{ textDecoration: 'none' }}
-        >
-          + Book New Slot
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+          <div
+            style={{
+              backgroundColor: '#F8F6F0',
+              border: '1px solid #E8E3D9',
+              borderRadius: 10,
+              padding: '0.55rem 0.95rem',
+              fontSize: '0.84rem',
+              display: 'flex',
+              gap: '1rem',
+            }}
+          >
+            <span>
+              Total: <strong style={{ color: '#163D35' }}>{appointments.length}</strong>
+            </span>
+            <span>
+              Upcoming: <strong style={{ color: '#163D35' }}>{bookedCount}</strong>
+            </span>
+            <span>
+              Completed: <strong style={{ color: '#163D35' }}>{completedCount}</strong>
+            </span>
+          </div>
+
+          <Link
+            to="/book"
+            className="ms-btn-primary"
+            style={{ textDecoration: 'none' }}
+          >
+            + Book New Slot
+          </Link>
+        </div>
       </div>
 
+      {/* Filters Bar */}
       <div
         className="ms-card-compact"
         style={{
@@ -150,11 +181,10 @@ export default function MyAppointmentsPage() {
           gap: '1rem',
           flexWrap: 'wrap',
           alignItems: 'flex-end',
-          backgroundColor: '#FFFFFF',
         }}
       >
-        <label className="ms-field" style={{ minWidth: 190, flex: '1 1 190px' }}>
-          <span>Filter by Status</span>
+        <label className="ms-field" style={{ minWidth: 200, flex: '1 1 200px' }}>
+          <span>Status</span>
           <select
             className="ms-select"
             value={statusFilter}
@@ -168,8 +198,8 @@ export default function MyAppointmentsPage() {
           </select>
         </label>
 
-        <label className="ms-field" style={{ minWidth: 190, flex: '1 1 190px' }}>
-          <span>Filter by Visit Type</span>
+        <label className="ms-field" style={{ minWidth: 200, flex: '1 1 200px' }}>
+          <span>Visit Type</span>
           <select
             className="ms-select"
             value={visitTypeFilter}
@@ -185,10 +215,10 @@ export default function MyAppointmentsPage() {
 
         <div
           style={{
-            fontSize: '0.88rem',
+            fontSize: '0.86rem',
             color: '#163D35',
             backgroundColor: '#DCE8DF',
-            padding: '0.52rem 0.85rem',
+            padding: '0.58rem 0.95rem',
             borderRadius: 8,
             fontWeight: 600,
           }}
@@ -222,9 +252,12 @@ export default function MyAppointmentsPage() {
       )}
 
       {!loading && !error && appointments.length === 0 && (
-        <div className="ms-card" style={{ textAlign: 'center' }}>
-          <p className="ms-subtitle" style={{ marginBottom: '1rem' }}>
-            You have no appointments booked yet.
+        <div className="ms-card" style={{ textAlign: 'center', padding: '2.5rem 1.5rem' }}>
+          <h2 className="ms-heading" style={{ fontSize: '1.25rem', marginBottom: '0.4rem' }}>
+            No appointments yet
+          </h2>
+          <p className="ms-subtitle" style={{ marginBottom: '1.25rem' }}>
+            Reserve your first morning slot with a MediSlot specialist.
           </p>
           <Link
             to="/book"

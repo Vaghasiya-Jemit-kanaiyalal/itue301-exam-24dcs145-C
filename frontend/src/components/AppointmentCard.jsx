@@ -43,7 +43,8 @@ export default function AppointmentCard({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '0.75rem',
+        gap: '0.9rem',
+        padding: '1.25rem 1.45rem',
       }}
     >
       <div
@@ -55,20 +56,20 @@ export default function AppointmentCard({
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-          <strong style={{ fontSize: '1.02rem', color: '#163D35' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <strong style={{ fontSize: '1.02rem', color: '#163D35', letterSpacing: '0.01em' }}>
             {appointmentNo}
           </strong>
           {visitType === 'video' && (
             <span
               style={{
-                fontSize: '0.72rem',
+                fontSize: '0.7rem',
                 fontWeight: 700,
                 padding: '0.16rem 0.55rem',
                 borderRadius: 4,
                 backgroundColor: '#D98262',
                 color: '#FFFFFF',
-                letterSpacing: '0.04em',
+                letterSpacing: '0.05em',
               }}
             >
               VIDEO
@@ -76,66 +77,69 @@ export default function AppointmentCard({
           )}
         </div>
 
-        <span
-          style={{
-            backgroundColor: badgeStyle.backgroundColor,
-            color: badgeStyle.color,
-            border: `1px solid ${badgeStyle.borderColor}`,
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            padding: '0.2rem 0.7rem',
-            borderRadius: 9999,
-            textTransform: 'capitalize',
-          }}
-        >
-          {status}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <span
+            style={{
+              backgroundColor: badgeStyle.backgroundColor,
+              color: badgeStyle.color,
+              border: `1px solid ${badgeStyle.borderColor}`,
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              padding: '0.22rem 0.72rem',
+              borderRadius: 9999,
+              textTransform: 'capitalize',
+            }}
+          >
+            {status}
+          </span>
+
+          {status === 'booked' && typeof onCancel === 'function' && (
+            <button
+              type="button"
+              onClick={() => onCancel(appointmentNo)}
+              className="ms-btn-danger-outline"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </div>
 
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))',
-          gap: '0.5rem 1rem',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gap: '0.75rem 1.25rem',
           fontSize: '0.92rem',
           color: '#252B29',
+          backgroundColor: '#F8F6F0',
+          padding: '0.85rem 1rem',
+          borderRadius: 8,
         }}
       >
         <div>
-          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Doctor</span>
-          <div style={{ fontWeight: 600 }}>{doctorName}</div>
+          <span style={{ color: '#5C6461', fontSize: '0.78rem' }}>Doctor</span>
+          <div style={{ fontWeight: 700, color: '#163D35' }}>{doctorName}</div>
         </div>
         <div>
-          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Date</span>
+          <span style={{ color: '#5C6461', fontSize: '0.78rem' }}>Date</span>
           <div style={{ fontWeight: 600 }}>{formatDateDDMMYYYY(date)}</div>
         </div>
         <div>
-          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Time Slot</span>
+          <span style={{ color: '#5C6461', fontSize: '0.78rem' }}>Time Slot</span>
           <div style={{ fontWeight: 600 }}>{timeSlot}</div>
         </div>
         <div>
-          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Visit Type</span>
+          <span style={{ color: '#5C6461', fontSize: '0.78rem' }}>Visit Type</span>
           <div style={{ fontWeight: 600, textTransform: 'capitalize' }}>
             {visitType}
           </div>
         </div>
         <div>
-          <span style={{ color: '#5C6461', fontSize: '0.82rem' }}>Fee</span>
+          <span style={{ color: '#5C6461', fontSize: '0.78rem' }}>Consultation Fee</span>
           <div style={{ fontWeight: 700, color: '#163D35' }}>₹{fee}</div>
         </div>
       </div>
-
-      {status === 'booked' && typeof onCancel === 'function' && (
-        <div style={{ paddingTop: '0.2rem' }}>
-          <button
-            type="button"
-            onClick={() => onCancel(appointmentNo)}
-            className="ms-btn-danger-outline"
-          >
-            Cancel
-          </button>
-        </div>
-      )}
     </article>
   );
 }

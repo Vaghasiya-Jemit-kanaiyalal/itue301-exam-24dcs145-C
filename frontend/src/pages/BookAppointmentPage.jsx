@@ -106,7 +106,7 @@ export default function BookAppointmentPage() {
     } catch (err) {
       if (err.status === 401) {
         logout();
-        navigate('/', { replace: true });
+        navigate('/login', { replace: true });
         return;
       }
       setSubmitError(err.message || 'Could not book appointment');
@@ -116,102 +116,96 @@ export default function BookAppointmentPage() {
   };
 
   return (
-    <section
-      className="ms-card"
-      style={{
-        maxWidth: 580,
-        margin: '1.5rem auto',
-      }}
-    >
-      <div
-        style={{
-          display: 'inline-block',
-          backgroundColor: '#DCE8DF',
-          color: '#163D35',
-          fontSize: '0.78rem',
-          fontWeight: 700,
-          padding: '0.22rem 0.65rem',
-          borderRadius: 9999,
-          marginBottom: '0.65rem',
-        }}
-      >
-        PATIENT SCHEDULING
+    <section style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <div>
+        <span
+          style={{
+            display: 'inline-block',
+            backgroundColor: '#DCE8DF',
+            color: '#163D35',
+            fontSize: '0.76rem',
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            padding: '0.24rem 0.72rem',
+            borderRadius: 9999,
+            marginBottom: '0.5rem',
+          }}
+        >
+          PATIENT SCHEDULING
+        </span>
+        <h1 className="ms-serif" style={{ fontSize: '2rem', color: '#163D35' }}>
+          Book an Appointment
+        </h1>
+        <p className="ms-subtitle">
+          Select a specialist, morning slot, and visit mode. Video consultations save 20%.
+        </p>
       </div>
 
-      <h1 className="ms-heading">Book an Appointment</h1>
-      <p className="ms-subtitle" style={{ marginBottom: '1.25rem' }}>
-        Choose a specialist, date, time slot, and visit mode. Video visits include a 20% fee discount.
-      </p>
-
       {loadingDoctors && (
-        <p className="ms-subtitle" style={{ marginBottom: '0.75rem' }}>
-          Loading doctors...
-        </p>
+        <div className="ms-card-compact">
+          <p className="ms-subtitle">Loading doctors...</p>
+        </div>
       )}
 
       {fetchError && (
-        <p role="alert" className="ms-alert-error" style={{ marginBottom: '1rem' }}>
+        <p role="alert" className="ms-alert-error">
           {fetchError}
         </p>
       )}
 
       {submitError && (
-        <p role="alert" className="ms-alert-error" style={{ marginBottom: '1rem' }}>
+        <p role="alert" className="ms-alert-error">
           {submitError}
         </p>
       )}
 
       {bookedAppointment && (
-        <div className="ms-alert-success" style={{ marginBottom: '1rem' }}>
-          <strong>Appointment booked!</strong>{' '}
+        <div className="ms-alert-success">
+          <strong>Appointment confirmed!</strong>{' '}
           {bookedAppointment.appointmentNo
             ? `Appointment No: ${bookedAppointment.appointmentNo}`
             : ''}{' '}
           <Link
             to="/my-appointments"
-            style={{ color: '#163D35', fontWeight: 700, marginLeft: 6 }}
+            style={{ color: '#163D35', fontWeight: 700, marginLeft: 8 }}
           >
-            View My Appointments
+            View My Appointments →
           </Link>
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
-      >
-        <label className="ms-field">
-          <span>Doctor</span>
-          <select
-            className="ms-select"
-            value={doctorId}
-            onChange={(e) => setDoctorId(e.target.value)}
-            disabled={loadingDoctors || doctors.length === 0}
-            required
-          >
-            <option value="">-- Select a doctor --</option>
-            {doctors.map((doc) => (
-              <option
-                key={doc._id}
-                value={doc._id}
-                disabled={doc.isAvailable === false}
-              >
-                {doc.name} — {doc.specialization} (₹{doc.consultationFee})
-                {doc.isAvailable === false ? ' [Unavailable]' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '1rem',
-          }}
+      <div className="ms-book-grid">
+        {/* Left: Booking Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="ms-card"
+          style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}
         >
           <label className="ms-field">
-            <span>Date</span>
+            <span>Specialist Doctor</span>
+            <select
+              className="ms-select"
+              value={doctorId}
+              onChange={(e) => setDoctorId(e.target.value)}
+              disabled={loadingDoctors || doctors.length === 0}
+              required
+            >
+              <option value="">-- Select a doctor --</option>
+              {doctors.map((doc) => (
+                <option
+                  key={doc._id}
+                  value={doc._id}
+                  disabled={doc.isAvailable === false}
+                >
+                  {doc.name} — {doc.specialization} (₹{doc.consultationFee})
+                  {doc.isAvailable === false ? ' [Unavailable]' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="ms-field">
+            <span>Appointment Date</span>
             <input
               type="date"
               className="ms-input"
@@ -221,69 +215,160 @@ export default function BookAppointmentPage() {
             />
           </label>
 
-          <label className="ms-field">
-            <span>Time Slot</span>
-            <select
-              className="ms-select"
-              value={timeSlot}
-              onChange={(e) => setTimeSlot(e.target.value)}
-              required
-            >
+          <div className="ms-field">
+            <span>Morning Time Slot</span>
+            <div className="ms-slot-grid" role="group" aria-label="Time slot">
               {ALLOWED_TIME_SLOTS.map((slot) => (
-                <option key={slot} value={slot}>
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => setTimeSlot(slot)}
+                  className={
+                    timeSlot === slot
+                      ? 'ms-slot-pill ms-slot-pill-active'
+                      : 'ms-slot-pill'
+                  }
+                >
                   {slot}
-                </option>
+                </button>
               ))}
-            </select>
-          </label>
-        </div>
+            </div>
+          </div>
 
-        <label className="ms-field">
-          <span>Visit Type</span>
-          <select
-            className="ms-select"
-            value={visitType}
-            onChange={(e) => setVisitType(e.target.value)}
-            required
+          <div className="ms-field">
+            <span>Visit Type</span>
+            <div className="ms-visit-toggle">
+              <button
+                type="button"
+                onClick={() => setVisitType('in-person')}
+                className={
+                  visitType === 'in-person'
+                    ? 'ms-visit-option ms-visit-option-active'
+                    : 'ms-visit-option'
+                }
+              >
+                <div style={{ fontWeight: 700, color: '#163D35' }}>In-Person</div>
+                <div style={{ fontSize: '0.8rem', color: '#5C6461', marginTop: 2 }}>
+                  Clinic visit · Standard fee
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVisitType('video')}
+                className={
+                  visitType === 'video'
+                    ? 'ms-visit-option ms-visit-option-active'
+                    : 'ms-visit-option'
+                }
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontWeight: 700, color: '#163D35' }}>Video</span>
+                  <span
+                    style={{
+                      backgroundColor: '#D98262',
+                      color: '#FFFFFF',
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      padding: '0.1rem 0.45rem',
+                      borderRadius: 4,
+                    }}
+                  >
+                    20% OFF
+                  </span>
+                </div>
+                <div style={{ fontSize: '0.8rem', color: '#5C6461', marginTop: 2 }}>
+                  Remote consultation
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting || loadingDoctors}
+            className="ms-btn-primary"
+            style={{ marginTop: '0.25rem', padding: '0.8rem 1.2rem' }}
           >
-            <option value="in-person">In-Person</option>
-            <option value="video">Video (20% off)</option>
-          </select>
-        </label>
+            {submitting ? 'Confirming Booking...' : 'Confirm Appointment'}
+          </button>
+        </form>
 
-        <div
-          className="ms-highlight-box"
+        {/* Right: Live Booking Summary */}
+        <aside
+          className="ms-card"
           style={{
+            backgroundColor: '#FFFFFF',
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            flexDirection: 'column',
+            gap: '1rem',
           }}
         >
-          <span>Payable fee: ₹{payableFee !== null ? payableFee : '___'}</span>
-          {visitType === 'video' && (
-            <span
-              style={{
-                backgroundColor: '#D98262',
-                color: '#FFFFFF',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                padding: '0.18rem 0.55rem',
-                borderRadius: 4,
-              }}
-            >
-              20% VIDEO SAVING
-            </span>
-          )}
-        </div>
+          <div
+            style={{
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              color: '#D98262',
+              textTransform: 'uppercase',
+            }}
+          >
+            Booking Summary
+          </div>
 
-        <button
-          type="submit"
-          disabled={submitting || loadingDoctors}
-          className="ms-btn-primary"
-        >
-          {submitting ? 'Booking...' : 'Book Appointment'}
-        </button>
-      </form>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', fontSize: '0.92rem' }}>
+            <div>
+              <span style={{ color: '#5C6461', fontSize: '0.8rem' }}>Doctor</span>
+              <div style={{ fontWeight: 700, color: '#163D35' }}>
+                {selectedDoctor ? selectedDoctor.name : 'Not selected'}
+              </div>
+              {selectedDoctor && (
+                <div style={{ fontSize: '0.82rem', color: '#5C6461' }}>
+                  {selectedDoctor.specialization}
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: '#5C6461' }}>Date</span>
+              <strong>{date}</strong>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: '#5C6461' }}>Time Slot</span>
+              <strong>{timeSlot}</strong>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: '#5C6461' }}>Visit Type</span>
+              <strong style={{ textTransform: 'capitalize' }}>{visitType}</strong>
+            </div>
+          </div>
+
+          <div
+            className="ms-highlight-box"
+            style={{
+              marginTop: '0.4rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <span>Payable fee: ₹{payableFee !== null ? payableFee : '___'}</span>
+            {visitType === 'video' && selectedDoctor && (
+              <span
+                style={{
+                  fontSize: '0.76rem',
+                  color: '#5C6461',
+                  textDecoration: 'line-through',
+                }}
+              >
+                ₹{selectedDoctor.consultationFee}
+              </span>
+            )}
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }
