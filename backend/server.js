@@ -2,6 +2,7 @@ import 'dotenv/config';
 import app from './app.js';
 import { connectDB } from './database/connection.js';
 import { registerEventListeners } from './events/eventBus.js';
+import './listeners/reminderListener.js';
 
 function validateEnv() {
   const required = ['PORT', 'MONGO_URI', 'JWT_SECRET'];

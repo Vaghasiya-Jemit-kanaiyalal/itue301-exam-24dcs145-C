@@ -6,6 +6,9 @@ import {
   calculateAppointmentFee,
   normalizeUtcMidnightDate,
 } from '../utils/appointmentRules.js';
+import appointmentEvents, {
+  APPOINTMENT_BOOKED_EVENT,
+} from '../events/appointmentEvents.js';
 
 const NEXT_STATUS_MAP = Object.freeze({
   booked: 'checked-in',
@@ -64,6 +67,13 @@ export async function createAppointment(req, res, next) {
     const appointment = await Appointment.findById(created._id)
       .populate('doctorId', 'name specialization')
       .lean();
+
+    appointmentEvents.emit(APPOINTMENT_BOOKED_EVENT, {
+      appointmentNo: appointment.appointmentNo,
+      doctorName: doctor.name,
+      date: normalizedDate.toISOString().slice(0, 10),
+      timeSlot: appointment.timeSlot,
+    });
 
     return res.status(201).json({
       success: true,
