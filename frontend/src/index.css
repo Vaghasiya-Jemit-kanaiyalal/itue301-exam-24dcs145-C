@@ -223,11 +223,12 @@ a {
 .ms-nav-link {
   color: #DCE8DF;
   background-color: transparent;
-  padding: 0.42rem 0.85rem;
-  border-radius: 8px;
+  padding: 0.36rem 0.68rem;
+  border-radius: 7px;
   text-decoration: none;
   font-weight: 500;
-  font-size: 0.93rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
@@ -245,6 +246,84 @@ a {
 .ms-nav-link-active:hover {
   background-color: #CEE0D3;
   color: #163D35;
+}
+
+.ms-nav-grid {
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ms-nav-left {
+  flex-shrink: 0;
+}
+
+.ms-nav-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.ms-nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.ms-nav-cta {
+  background-color: #F8F6F0;
+  color: #163D35;
+  text-decoration: none;
+  padding: 0.44rem 0.95rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.ms-nav-cta:hover {
+  background-color: #DCE8DF;
+  color: #163D35;
+}
+
+.ms-nav-logout {
+  background-color: transparent;
+  color: #DCE8DF;
+  border: 1px solid rgba(220, 232, 223, 0.35);
+  padding: 0.42rem 0.8rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.83rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.ms-nav-logout:hover {
+  background-color: rgba(217, 130, 98, 0.22);
+  border-color: #D98262;
+  color: #FFFFFF;
+}
+
+@media (max-width: 960px) {
+  .ms-nav-grid {
+    flex-wrap: wrap;
+  }
+
+  .ms-nav-center {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
 }
 
 /* Editorial Landing Page Styles */
@@ -331,7 +410,7 @@ a {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.5rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .ms-doctor-feature {
@@ -339,11 +418,9 @@ a {
   border: 1px solid var(--ms-border);
   border-radius: 14px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
-}
-
-.ms-doctor-feature:nth-child(even) {
-  margin-top: 1.75rem;
 }
 
 .ms-doctor-feature:hover {
@@ -390,10 +467,6 @@ a {
 
   .ms-doctors-editorial {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ms-doctor-feature:nth-child(even) {
-    margin-top: 0;
   }
 }
 

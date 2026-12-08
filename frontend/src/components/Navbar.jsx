@@ -11,127 +11,129 @@ export default function NavBar() {
     navigate('/');
   };
 
-  const getLinkClass = (path) =>
-    location.pathname === path
-      ? 'ms-nav-link ms-nav-link-active'
-      : 'ms-nav-link';
+  const isHomeActive =
+    location.pathname === '/' &&
+    location.hash !== '#doctors' &&
+    location.hash !== '#specialities';
+  const isDoctorsActive =
+    location.pathname === '/' && location.hash === '#doctors';
+  const isSpecialitiesActive =
+    location.pathname === '/' && location.hash === '#specialities';
+
+  const getClass = (active) =>
+    active ? 'ms-nav-link ms-nav-link-active' : 'ms-nav-link';
+
+  const displayName = user?.name ? user.name.trim().split(/\s+/)[0] : 'User';
+  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <header
       style={{
         backgroundColor: '#163D35',
         color: '#FFFFFF',
-        padding: '0.9rem 1.5rem',
+        padding: '0.72rem 1.25rem',
         position: 'sticky',
         top: 0,
         zIndex: 40,
       }}
     >
-      <nav
-        style={{
-          maxWidth: 1180,
-          margin: '0 auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '1rem',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            flexWrap: 'wrap',
-          }}
-        >
+      <nav className="ms-nav-grid">
+        {/* Left: Brand */}
+        <div className="ms-nav-left">
           <Link
             to="/"
             style={{
               color: '#FFFFFF',
               textDecoration: 'none',
               fontWeight: 700,
-              fontSize: '1.22rem',
+              fontSize: '1.15rem',
               letterSpacing: '-0.015em',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              marginRight: '0.9rem',
+              whiteSpace: 'nowrap',
             }}
           >
-            <span
-              style={{
-                display: 'inline-block',
-                width: 9,
-                height: 9,
-                borderRadius: '50%',
-                backgroundColor: '#D98262',
-              }}
-            />
             MediSlot
           </Link>
+        </div>
 
-          <Link to="/" className={getLinkClass('/')}>
+        {/* Center: Primary Navigation */}
+        <div className="ms-nav-center">
+          <Link to="/" className={getClass(isHomeActive)}>
             Home
           </Link>
 
-          <a href="/#doctors" className="ms-nav-link">
+          <Link to="/#doctors" className={getClass(isDoctorsActive)}>
             Doctors
-          </a>
+          </Link>
 
-          <a href="/#specialities" className="ms-nav-link">
+          <Link to="/#specialities" className={getClass(isSpecialitiesActive)}>
             Specialities
-          </a>
+          </Link>
 
           {token && (
             <Link
               to="/my-appointments"
-              className={getLinkClass('/my-appointments')}
+              className={getClass(location.pathname === '/my-appointments')}
             >
               My Appointments
             </Link>
           )}
 
           {token && role === 'doctor' && (
-            <Link to="/doctor" className={getLinkClass('/doctor')}>
+            <Link
+              to="/doctor"
+              className={getClass(location.pathname === '/doctor')}
+            >
               Doctor Panel
             </Link>
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+        {/* Right: User & CTA */}
+        <div className="ms-nav-right">
           {!token ? (
-            <Link to="/login" className={getLinkClass('/login')}>
+            <Link
+              to="/login"
+              className={getClass(location.pathname === '/login')}
+            >
               Login
             </Link>
           ) : (
-            <span
+            <div
+              title={`${user?.name || 'User'} (${role})`}
               style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+                color: '#F8F6F0',
                 fontSize: '0.84rem',
-                backgroundColor: '#DCE8DF',
-                color: '#163D35',
-                padding: '0.3rem 0.75rem',
-                borderRadius: 9999,
-                fontWeight: 600,
+                fontWeight: 500,
+                whiteSpace: 'nowrap',
               }}
             >
-              {user?.name || 'User'} · {role}
-            </span>
+              <span
+                style={{
+                  width: 26,
+                  height: 26,
+                  borderRadius: '50%',
+                  backgroundColor: '#DCE8DF',
+                  color: '#163D35',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                }}
+              >
+                {initial}
+              </span>
+              <span>{displayName}</span>
+              <span style={{ color: '#DCE8DF', opacity: 0.75, fontSize: '0.76rem' }}>
+                ({role})
+              </span>
+            </div>
           )}
 
-          <Link
-            to="/book"
-            style={{
-              backgroundColor: '#D98262',
-              color: '#FFFFFF',
-              textDecoration: 'none',
-              padding: '0.46rem 0.95rem',
-              borderRadius: 8,
-              fontWeight: 600,
-              fontSize: '0.9rem',
-            }}
-          >
+          <Link to="/book" className="ms-nav-cta">
             Book Appointment
           </Link>
 
@@ -139,16 +141,7 @@ export default function NavBar() {
             <button
               type="button"
               onClick={handleLogout}
-              style={{
-                backgroundColor: 'transparent',
-                color: '#DCE8DF',
-                border: '1px solid rgba(220, 232, 223, 0.4)',
-                padding: '0.42rem 0.8rem',
-                borderRadius: 8,
-                fontWeight: 600,
-                fontSize: '0.86rem',
-                cursor: 'pointer',
-              }}
+              className="ms-nav-logout"
             >
               Logout
             </button>

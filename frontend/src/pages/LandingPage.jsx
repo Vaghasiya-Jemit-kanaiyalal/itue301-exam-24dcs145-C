@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
 
 const SPECIALITIES = [
@@ -40,6 +40,7 @@ const FALLBACK_DOCTORS = [
     specialization: 'Cardiology',
     consultationFee: 800,
     isAvailable: true,
+    gender: 'female',
   },
   {
     _id: 'dermatology-2',
@@ -47,6 +48,7 @@ const FALLBACK_DOCTORS = [
     specialization: 'Dermatology',
     consultationFee: 500,
     isAvailable: true,
+    gender: 'male',
   },
   {
     _id: 'pediatrics-3',
@@ -54,21 +56,16 @@ const FALLBACK_DOCTORS = [
     specialization: 'Pediatrics',
     consultationFee: 600,
     isAvailable: true,
+    gender: 'female',
   },
   {
     _id: 'orthopedics-4',
     name: 'Dr. Vikram Joshi',
-    specialization: 'Neurology & Ortho Care',
+    specialization: 'Orthopedics',
     consultationFee: 750,
     isAvailable: false,
+    gender: 'male',
   },
-];
-
-const DOCTOR_PHOTOS = [
-  '/images/doc-ananya.jpg',
-  '/images/doc-rohan.jpg',
-  '/images/doc-meera.jpg',
-  '/images/doc-vikram.jpg',
 ];
 
 const WORKFLOW_STEPS = [
@@ -92,8 +89,147 @@ const WORKFLOW_STEPS = [
   },
 ];
 
+function inferDoctorGender(doc) {
+  if (doc.gender === 'female' || doc.gender === 'male') {
+    return doc.gender;
+  }
+  const lower = String(doc.name || '').toLowerCase();
+  if (/\b(ananya|meera|priya|sneha|kavita|neha|divya|pooja|riya|shreya)\b/.test(lower)) {
+    return 'female';
+  }
+  return 'male';
+}
+
+function DoctorAvatarLogo({ gender }) {
+  const isFemale = gender === 'female';
+
+  return (
+    <div
+      style={{
+        height: 180,
+        backgroundColor: isFemale ? '#DCE8DF' : '#F8F6F0',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '0.5rem',
+        borderBottom: '1px solid #E8E3D9',
+      }}
+      aria-label={isFemale ? 'Female doctor icon' : 'Male doctor icon'}
+    >
+      <div
+        style={{
+          width: 92,
+          height: 92,
+          borderRadius: '50%',
+          backgroundColor: '#FFFFFF',
+          border: '2px solid #163D35',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {isFemale ? (
+          <svg
+            width="54"
+            height="54"
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Female hair silhouette */}
+            <path
+              d="M20 28C20 17 25 11 32 11C39 11 44 17 44 28V35H20V28Z"
+              fill="#163D35"
+            />
+            {/* Face */}
+            <circle cx="32" cy="25" r="9" fill="#F8F6F0" stroke="#163D35" strokeWidth="2.2" />
+            {/* White coat shoulders */}
+            <path
+              d="M14 54C14 43 21 37 32 37C43 37 50 43 50 54"
+              fill="#FFFFFF"
+              stroke="#163D35"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            {/* Stethoscope */}
+            <path
+              d="M25 38V45C25 49 28 52 32 52C36 52 39 49 39 45V38"
+              stroke="#D98262"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <circle cx="32" cy="52" r="2.6" fill="#D98262" />
+          </svg>
+        ) : (
+          <svg
+            width="54"
+            height="54"
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Short hair */}
+            <path
+              d="M22 23C22 15.5 26 12 32 12C38 12 42 15.5 42 23"
+              fill="#163D35"
+            />
+            {/* Face */}
+            <circle cx="32" cy="25" r="9" fill="#F8F6F0" stroke="#163D35" strokeWidth="2.2" />
+            {/* White coat shoulders + collar */}
+            <path
+              d="M14 54C14 43 21 37 32 37C43 37 50 43 50 54"
+              fill="#FFFFFF"
+              stroke="#163D35"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M27 37L32 44L37 37"
+              stroke="#163D35"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            {/* Stethoscope */}
+            <path
+              d="M24 39V46C24 50 27.5 52.5 32 52.5C36.5 52.5 40 50 40 46V39"
+              stroke="#D98262"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <circle cx="40" cy="48" r="2.6" fill="#D98262" />
+          </svg>
+        )}
+      </div>
+      <span
+        style={{
+          fontSize: '0.74rem',
+          fontWeight: 700,
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          color: '#163D35',
+        }}
+      >
+        {isFemale ? 'Specialist · Female' : 'Specialist · Male'}
+      </span>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const [doctors, setDoctors] = useState(FALLBACK_DOCTORS);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash) {
+      const el = document.getElementById(location.hash.slice(1));
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [location.hash]);
 
   useEffect(() => {
     let active = true;
@@ -171,13 +307,13 @@ export default function LandingPage() {
               >
                 Book Appointment
               </Link>
-              <a
-                href="#doctors"
+              <Link
+                to="/#doctors"
                 className="ms-btn-secondary"
                 style={{ padding: '0.85rem 1.45rem' }}
               >
                 Explore Doctors
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -387,13 +523,10 @@ export default function LandingPage() {
           </div>
 
           <div className="ms-doctors-editorial">
-            {doctors.slice(0, 4).map((doc, idx) => (
+            {doctors.slice(0, 4).map((doc) => (
               <article key={doc._id || doc.name} className="ms-doctor-feature">
-                <img
-                  src={DOCTOR_PHOTOS[idx % DOCTOR_PHOTOS.length]}
-                  alt={doc.name}
-                  className="ms-doctor-photo"
-                />
+                <DoctorAvatarLogo gender={inferDoctorGender(doc)} />
+
                 <div style={{ padding: '1.15rem 1.2rem' }}>
                   <div
                     style={{
@@ -615,14 +748,14 @@ export default function LandingPage() {
                   </Link>
                 </li>
                 <li>
-                  <a href="#specialities" style={{ color: '#DCE8DF', textDecoration: 'none' }}>
+                  <Link to="/#specialities" style={{ color: '#DCE8DF', textDecoration: 'none' }}>
                     Specialities
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#doctors" style={{ color: '#DCE8DF', textDecoration: 'none' }}>
+                  <Link to="/#doctors" style={{ color: '#DCE8DF', textDecoration: 'none' }}>
                     Doctors
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <Link to="/book" style={{ color: '#DCE8DF', textDecoration: 'none' }}>
