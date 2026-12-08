@@ -4,18 +4,23 @@ const doctorSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true,
+      required: [true, 'Doctor name is required'],
       trim: true,
+      minlength: [2, 'Doctor name must be at least 2 characters'],
+      maxlength: [100, 'Doctor name must be at most 100 characters'],
     },
     specialization: {
       type: String,
-      required: true,
+      required: [true, 'Specialization is required'],
       trim: true,
+      minlength: [2, 'Specialization must be at least 2 characters'],
+      maxlength: [100, 'Specialization must be at most 100 characters'],
     },
     consultationFee: {
       type: Number,
-      required: true,
-      min: 0,
+      required: [true, 'Consultation fee is required'],
+      min: [0, 'Consultation fee cannot be negative'],
+      max: [50000, 'Consultation fee exceeds maximum limit'],
     },
     isAvailable: {
       type: Boolean,

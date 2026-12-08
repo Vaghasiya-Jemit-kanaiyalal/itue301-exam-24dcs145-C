@@ -12,7 +12,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [selectedRole, setSelectedRole] = useState('patient');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -83,7 +82,7 @@ export default function LoginPage() {
       const payload =
         mode === 'login'
           ? { email, password }
-          : { name, email, phone, password, role: selectedRole };
+          : { name, email, phone, password };
 
       const data = await apiRequest(endpoint, {
         method: 'POST',
@@ -164,19 +163,6 @@ export default function LoginPage() {
                 required
                 placeholder="9876543210"
               />
-            </label>
-
-            <label className="ms-field">
-              <span>Role</span>
-              <select
-                className="ms-select"
-                value={selectedRole}
-                onChange={(e) => setSelectedRole(e.target.value)}
-              >
-                <option value="patient">Patient</option>
-                <option value="doctor">Doctor</option>
-                <option value="admin">Admin</option>
-              </select>
             </label>
           </>
         )}
