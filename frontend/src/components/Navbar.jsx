@@ -22,11 +22,14 @@ export default function NavBar() {
         backgroundColor: '#163D35',
         color: '#FFFFFF',
         padding: '0.9rem 1.5rem',
+        position: 'sticky',
+        top: 0,
+        zIndex: 40,
       }}
     >
       <nav
         style={{
-          maxWidth: 980,
+          maxWidth: 1180,
           margin: '0 auto',
           display: 'flex',
           alignItems: 'center',
@@ -39,7 +42,7 @@ export default function NavBar() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.75rem',
+            gap: '0.5rem',
             flexWrap: 'wrap',
           }}
         >
@@ -49,12 +52,12 @@ export default function NavBar() {
               color: '#FFFFFF',
               textDecoration: 'none',
               fontWeight: 700,
-              fontSize: '1.15rem',
-              letterSpacing: '-0.01em',
+              fontSize: '1.22rem',
+              letterSpacing: '-0.015em',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.45rem',
-              marginRight: '0.5rem',
+              gap: '0.5rem',
+              marginRight: '0.9rem',
             }}
           >
             <span
@@ -69,55 +72,88 @@ export default function NavBar() {
             MediSlot
           </Link>
 
-          {!token && (
-            <Link to="/" className={getLinkClass('/')}>
-              Login
+          <Link to="/" className={getLinkClass('/')}>
+            Home
+          </Link>
+
+          <a href="/#doctors" className="ms-nav-link">
+            Doctors
+          </a>
+
+          <a href="/#specialities" className="ms-nav-link">
+            Specialities
+          </a>
+
+          {token && (
+            <Link
+              to="/my-appointments"
+              className={getLinkClass('/my-appointments')}
+            >
+              My Appointments
             </Link>
           )}
 
-          {token && (
-            <>
-              <Link to="/book" className={getLinkClass('/book')}>
-                Book Appointment
-              </Link>
-              <Link
-                to="/my-appointments"
-                className={getLinkClass('/my-appointments')}
-              >
-                My Appointments
-              </Link>
-              {role === 'doctor' && (
-                <Link to="/doctor" className={getLinkClass('/doctor')}>
-                  Doctor Panel
-                </Link>
-              )}
-            </>
+          {token && role === 'doctor' && (
+            <Link to="/doctor" className={getLinkClass('/doctor')}>
+              Doctor Panel
+            </Link>
           )}
         </div>
 
-        {token && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          {!token ? (
+            <Link to="/login" className={getLinkClass('/login')}>
+              Login
+            </Link>
+          ) : (
             <span
               style={{
-                fontSize: '0.85rem',
+                fontSize: '0.84rem',
                 backgroundColor: '#DCE8DF',
                 color: '#163D35',
-                padding: '0.28rem 0.7rem',
+                padding: '0.3rem 0.75rem',
                 borderRadius: 9999,
                 fontWeight: 600,
               }}
             >
               {user?.name || 'User'} · {role}
             </span>
+          )}
+
+          <Link
+            to="/book"
+            style={{
+              backgroundColor: '#D98262',
+              color: '#FFFFFF',
+              textDecoration: 'none',
+              padding: '0.46rem 0.95rem',
+              borderRadius: 8,
+              fontWeight: 600,
+              fontSize: '0.9rem',
+            }}
+          >
+            Book Appointment
+          </Link>
+
+          {token && (
             <button
               type="button"
               onClick={handleLogout}
-              className="ms-btn-accent"
+              style={{
+                backgroundColor: 'transparent',
+                color: '#DCE8DF',
+                border: '1px solid rgba(220, 232, 223, 0.4)',
+                padding: '0.42rem 0.8rem',
+                borderRadius: 8,
+                fontWeight: 600,
+                fontSize: '0.86rem',
+                cursor: 'pointer',
+              }}
             >
               Logout
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </nav>
     </header>
   );

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import BookAppointmentPage from './pages/BookAppointmentPage.jsx';
 import MyAppointmentsPage from './pages/MyAppointmentsPage.jsx';
@@ -12,43 +13,57 @@ export default function App() {
   return (
     <BrowserRouter>
       <NavBar />
-      <main className="ms-main">
-        <Suspense
-          fallback={
+      <Suspense
+        fallback={
+          <main className="ms-main">
             <div className="ms-card" style={{ textAlign: 'center' }}>
               <p className="ms-subtitle">Loading doctor tools…</p>
             </div>
-          }
-        >
-          <Routes>
-            <Route path="/" element={<LoginPage />} />
-            <Route
-              path="/book"
-              element={
-                <ProtectedRoute>
+          </main>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route
+            path="/login"
+            element={
+              <main className="ms-main">
+                <LoginPage />
+              </main>
+            }
+          />
+          <Route
+            path="/book"
+            element={
+              <ProtectedRoute>
+                <main className="ms-main">
                   <BookAppointmentPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/my-appointments"
-              element={
-                <ProtectedRoute>
+                </main>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-appointments"
+            element={
+              <ProtectedRoute>
+                <main className="ms-main">
                   <MyAppointmentsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/doctor"
-              element={
-                <ProtectedRoute requiredRole="doctor">
+                </main>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/doctor"
+            element={
+              <ProtectedRoute requiredRole="doctor">
+                <main className="ms-main">
                   <DoctorPanel />
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
-        </Suspense>
-      </main>
+                </main>
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

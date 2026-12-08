@@ -57,7 +57,7 @@ export default function BookAppointmentPage() {
         if (!active) return;
         if (err.status === 401) {
           logout();
-          navigate('/', { replace: true });
+          navigate('/login', { replace: true });
           return;
         }
         setFetchError(err.message || 'Failed to load doctors');
