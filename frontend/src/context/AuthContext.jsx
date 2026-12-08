@@ -2,26 +2,55 @@ import { createContext, useContext, useState } from 'react';
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+function readStoredAuth() {
+  try {
+    const rawUser = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    const user = rawUser ? JSON.parse(rawUser) : null;
+    return {
+      user,
+      token: token || null,
+      role: user?.role || null,
+    };
+  } catch {
+    return { user: null, token: null, role: null };
+  }
+}
 
-  const login = (userData, token) => {
-    localStorage.setItem('token', token);
+export function AuthProvider({ children }) {
+  const initial = readStoredAuth();
+  const [user, setUser] = useState(initial.user);
+  const [token, setToken] = useState(initial.token);
+  const [role, setRole] = useState(initial.role);
+
+  const login = (userData, authToken) => {
+    const userRole = userData?.role || null;
+    localStorage.setItem('token', authToken);
+    localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
+    setToken(authToken);
+    setRole(userRole);
   };
 
   const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setUser(null);
+    setToken(null);
+    setRole(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, token, role, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
 export function useAuth() {
-  return useContext(AuthContext);
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return ctx;
 }
