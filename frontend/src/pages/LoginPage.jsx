@@ -77,26 +77,30 @@ export default function LoginPage() {
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <Link
-            to="/book"
-            className="ms-btn-primary"
-            style={{ textDecoration: 'none' }}
-          >
-            Book Appointment
-          </Link>
-          <Link
-            to="/my-appointments"
-            style={{
-              textDecoration: 'none',
-              padding: '0.68rem 1.1rem',
-              borderRadius: 8,
-              backgroundColor: '#DCE8DF',
-              color: '#163D35',
-              fontWeight: 600,
-            }}
-          >
-            My Appointments
-          </Link>
+          {role !== 'doctor' && (
+            <>
+              <Link
+                to="/book"
+                className="ms-btn-primary"
+                style={{ textDecoration: 'none' }}
+              >
+                Book Appointment
+              </Link>
+              <Link
+                to="/my-appointments"
+                style={{
+                  textDecoration: 'none',
+                  padding: '0.68rem 1.1rem',
+                  borderRadius: 8,
+                  backgroundColor: '#DCE8DF',
+                  color: '#163D35',
+                  fontWeight: 600,
+                }}
+              >
+                My Appointments
+              </Link>
+            </>
+          )}
           {role === 'doctor' && (
             <Link
               to="/doctor"

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   createAppointment,
   getMyAppointments,
+  getDoctorAppointments,
   cancelAppointment,
   advanceAppointmentStatus,
 } from '../controllers/appointmentController.js';
@@ -19,6 +20,7 @@ router.post(
   createAppointment
 );
 router.get('/my', authGuard, authorize('patient'), getMyAppointments);
+router.get('/doctor', authGuard, authorize('doctor'), getDoctorAppointments);
 router.patch('/:id/cancel', authGuard, cancelAppointment);
 router.patch(
   '/:id/status',

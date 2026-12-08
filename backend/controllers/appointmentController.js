@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Appointment from '../database/models/Appointment.js';
 import Doctor from '../database/models/Doctor.js';
+import User from '../database/models/User.js';
 import {
   calculateAppointmentFee,
   normalizeUtcMidnightDate,
@@ -89,6 +90,39 @@ export async function getMyAppointments(req, res, next) {
     const appointments = await Appointment.find({ patientId: req.user.id })
       .sort({ date: -1, timeSlot: 1 })
       .populate('doctorId', 'name specialization')
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      appointments,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function getDoctorAppointments(req, res, next) {
+  try {
+    const user = await User.findById(req.user.id).select('name').lean();
+    const filter = {};
+
+    if (user?.name) {
+      const escaped = user.name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const matchedDoctor = await Doctor.findOne({
+        name: new RegExp(`^${escaped}$`, 'i'),
+      })
+        .select('_id')
+        .lean();
+
+      if (matchedDoctor) {
+        filter.doctorId = matchedDoctor._id;
+      }
+    }
+
+    const appointments = await Appointment.find(filter)
+      .sort({ date: -1, timeSlot: 1 })
+      .populate('doctorId', 'name specialization')
+      .populate('patientId', 'name email phone')
       .lean();
 
     return res.status(200).json({

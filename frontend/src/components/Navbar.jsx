@@ -69,7 +69,7 @@ export default function NavBar() {
             Specialities
           </Link>
 
-          {token && (
+          {token && role !== 'doctor' && (
             <Link
               to="/my-appointments"
               className={getClass(location.pathname === '/my-appointments')}
