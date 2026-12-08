@@ -19,8 +19,8 @@ const doctorSchema = new mongoose.Schema(
     consultationFee: {
       type: Number,
       required: [true, 'Consultation fee is required'],
-      min: [0, 'Consultation fee cannot be negative'],
-      max: [50000, 'Consultation fee exceeds maximum limit'],
+      min: [100, 'Consultation fee must be at least 100'],
+      max: [5000, 'Consultation fee must be at most 5000'],
     },
     isAvailable: {
       type: Boolean,

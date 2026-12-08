@@ -12,7 +12,7 @@ const appointmentSchema = new mongoose.Schema(
       required: [true, 'Appointment number is required'],
       unique: true,
       trim: true,
-      match: [/^MS-[A-Z0-9-]+$/, 'Invalid appointment number format'],
+      match: [/^MS[A-Z0-9-]+$/, 'Invalid appointment number format'],
     },
     patientId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -25,10 +25,8 @@ const appointmentSchema = new mongoose.Schema(
       required: [true, 'Doctor reference is required'],
     },
     date: {
-      type: String,
+      type: Date,
       required: [true, 'Appointment date is required'],
-      trim: true,
-      match: [/^\d{4}-\d{2}-\d{2}$/, 'Date must follow YYYY-MM-DD format'],
     },
     timeSlot: {
       type: String,
@@ -38,13 +36,12 @@ const appointmentSchema = new mongoose.Schema(
     visitType: {
       type: String,
       enum: VISIT_TYPES,
-      required: [true, 'Visit type is required'],
+      default: 'in-person',
     },
     fee: {
       type: Number,
       required: [true, 'Fee is required'],
       min: [0, 'Fee cannot be negative'],
-      max: [50000, 'Fee exceeds maximum limit'],
     },
     status: {
       type: String,
@@ -65,6 +62,9 @@ appointmentSchema.index(
     },
   }
 );
+
+// Speed up patient appointment history queries sorted newest first
+appointmentSchema.index({ patientId: 1, date: -1 });
 
 const Appointment = mongoose.model('Appointment', appointmentSchema, 'Appointment');
 export default Appointment;
