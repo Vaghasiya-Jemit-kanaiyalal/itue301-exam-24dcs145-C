@@ -56,16 +56,17 @@ From `frontend/` (or root):
 cd frontend
 npm run dev
 ```
-The Vite dev server runs at `http://localhost:5173` and proxies `/api` requests to the backend.
+Configure `frontend/.env` from `frontend/.env.example` (`VITE_API_URL=http://localhost:5000/api/v1`). The Vite dev server runs at `http://localhost:5173`.
 
 ## Measurements & Analysis
 
 ### Task 2 — Measurements & Analysis
-| Metric / Scenario | Without Optimization | With Optimization | Notes |
+| Build Mode | Main JS Bundle (`index-*.js`) | Separate `DoctorPanel` Chunk | Build Output |
 | --- | --- | --- | --- |
-| _Pending Task 2 measurement_ | — | — | — |
+| Before lazy loading (eager import) | `202.47 kB` (gzip `64.96 kB`) | None (bundled into main JS) | `dist/assets/index-DQ2Hlcx7.js` |
+| After lazy loading (`React.lazy` + `Suspense`) | `202.08 kB` (gzip `65.13 kB`) | `1.72 kB` (gzip `0.82 kB`) | `dist/assets/DoctorPanel-DpwVrDW9.js` |
 
-**Analysis:** _To be documented upon completing Task 2._
+**Analysis:** Moving `DoctorPanel` to `React.lazy(() => import('./pages/DoctorPanel.jsx'))` wrapped in `<Suspense fallback="Loading doctor tools…">` splits the doctor-only UI into its own chunk (`DoctorPanel-DpwVrDW9.js`, `1.72 kB`), reducing the main entry bundle from `202.47 kB` to `202.08 kB` while deferring download of doctor code until a `doctor` user navigates to `/doctor`. As `DoctorPanel` grows with full queue controls in Task 4, patients never pay the initial download or parse cost for doctor tools.
 
 ### Task 3 — Measurements & Analysis
 | Metric / Scenario | Cache Miss / Baseline | Cache Hit / Optimized | Notes |

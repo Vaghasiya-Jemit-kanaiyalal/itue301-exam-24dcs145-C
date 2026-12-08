@@ -16,7 +16,7 @@ export default function App() {
         <Suspense
           fallback={
             <div className="ms-card" style={{ textAlign: 'center' }}>
-              <p className="ms-subtitle">Loading page...</p>
+              <p className="ms-subtitle">Loading doctor tools…</p>
             </div>
           }
         >
