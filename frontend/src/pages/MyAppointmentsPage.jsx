@@ -1,13 +1,32 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import AppointmentCard from '../components/AppointmentCard.jsx';
 
+const STATUS_OPTIONS = [
+  'All',
+  'booked',
+  'checked-in',
+  'in-consultation',
+  'completed',
+  'cancelled',
+];
+
+const VISIT_TYPE_OPTIONS = ['All', 'in-person', 'video'];
+
 export default function MyAppointmentsPage() {
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionMessage, setActionMessage] = useState('');
+  const [actionError, setActionError] = useState('');
+
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [visitTypeFilter, setVisitTypeFilter] = useState('All');
 
   useEffect(() => {
     let active = true;
@@ -16,15 +35,19 @@ export default function MyAppointmentsPage() {
       setLoading(true);
       setError('');
       try {
-        const data = await apiRequest('/appointments/my');
+        const data = await apiRequest('/appointments/my', { token });
         const list = Array.isArray(data) ? data : data.appointments || [];
         if (active) {
           setAppointments(list);
         }
       } catch (err) {
-        if (active) {
-          setError(err.message || 'Failed to load appointments');
+        if (!active) return;
+        if (err.status === 401) {
+          logout();
+          navigate('/', { replace: true });
+          return;
         }
+        setError('Unable to load your appointments. Please try again.');
       } finally {
         if (active) {
           setLoading(false);
@@ -36,27 +59,47 @@ export default function MyAppointmentsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [token, logout, navigate]);
 
   const handleCancel = async (appointmentNo) => {
-    setError('');
+    setActionError('');
     setActionMessage('');
+
+    const target = appointments.find((a) => a.appointmentNo === appointmentNo);
+    const targetId = target?._id || appointmentNo;
+
     try {
-      await apiRequest(`/appointments/${encodeURIComponent(appointmentNo)}/cancel`, {
-        method: 'PATCH',
-      });
+      const data = await apiRequest(
+        `/appointments/${encodeURIComponent(targetId)}/cancel`,
+        {
+          method: 'PATCH',
+          token,
+        }
+      );
+      const updated = data.appointment || data;
       setAppointments((prev) =>
         prev.map((item) =>
-          item.appointmentNo === appointmentNo
-            ? { ...item, status: 'cancelled' }
+          item._id === updated._id || item.appointmentNo === appointmentNo
+            ? { ...item, ...updated }
             : item
         )
       );
       setActionMessage(`Appointment ${appointmentNo} has been cancelled.`);
     } catch (err) {
-      setError(err.message || 'Could not cancel appointment');
+      if (err.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
+      setActionError(err.message || 'Could not cancel appointment');
     }
   };
+
+  const filteredAppointments = appointments.filter(
+    (a) =>
+      (statusFilter === 'All' || a.status === statusFilter) &&
+      (visitTypeFilter === 'All' || a.visitType === visitTypeFilter)
+  );
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -100,6 +143,60 @@ export default function MyAppointmentsPage() {
         </Link>
       </div>
 
+      <div
+        className="ms-card-compact"
+        style={{
+          display: 'flex',
+          gap: '1rem',
+          flexWrap: 'wrap',
+          alignItems: 'flex-end',
+          backgroundColor: '#FFFFFF',
+        }}
+      >
+        <label className="ms-field" style={{ minWidth: 190, flex: '1 1 190px' }}>
+          <span>Filter by Status</span>
+          <select
+            className="ms-select"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            {STATUS_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="ms-field" style={{ minWidth: 190, flex: '1 1 190px' }}>
+          <span>Filter by Visit Type</span>
+          <select
+            className="ms-select"
+            value={visitTypeFilter}
+            onChange={(e) => setVisitTypeFilter(e.target.value)}
+          >
+            {VISIT_TYPE_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div
+          style={{
+            fontSize: '0.88rem',
+            color: '#163D35',
+            backgroundColor: '#DCE8DF',
+            padding: '0.52rem 0.85rem',
+            borderRadius: 8,
+            fontWeight: 600,
+          }}
+        >
+          Showing {filteredAppointments.length} of {appointments.length}
+        </div>
+      </div>
+
       {loading && (
         <div className="ms-card-compact">
           <p className="ms-subtitle">Loading your appointments...</p>
@@ -109,6 +206,12 @@ export default function MyAppointmentsPage() {
       {error && (
         <p role="alert" className="ms-alert-error">
           {error}
+        </p>
+      )}
+
+      {actionError && (
+        <p role="alert" className="ms-alert-error">
+          {actionError}
         </p>
       )}
 
@@ -133,9 +236,20 @@ export default function MyAppointmentsPage() {
         </div>
       )}
 
-      {!loading && appointments.length > 0 && (
+      {!loading &&
+        !error &&
+        appointments.length > 0 &&
+        filteredAppointments.length === 0 && (
+          <div className="ms-card-compact">
+            <p className="ms-subtitle">
+              No appointments match the selected filters.
+            </p>
+          </div>
+        )}
+
+      {!loading && !error && filteredAppointments.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-          {appointments.map((appt) => (
+          {filteredAppointments.map((appt) => (
             <AppointmentCard
               key={appt._id || appt.appointmentNo}
               appointmentNo={appt.appointmentNo}
