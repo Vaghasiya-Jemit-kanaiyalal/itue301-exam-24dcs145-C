@@ -108,8 +108,24 @@ The MediSlot API models distinct resource URIs (`/api/v1/auth`, `/api/v1/doctors
 - **Duplicate Key (`11000` → `409`) & Invalid ObjectId (`CastError` → `400`):** Both are intercepted in `errorMiddleware.js` and returned as `{ "success": false, "message": "..." }` with no raw Mongoose stack traces.
 
 ### Task 5 — Measurements & Analysis
-| Metric / Scenario | Baseline | After Implementation | Notes |
-| --- | --- | --- | --- |
-| _Pending Task 5 measurement_ | — | — | — |
 
-**Analysis:** _To be documented upon completing Task 5._
+#### (b) `GET /api/v1/doctors` Cache Performance (3 MISS vs 3 HIT)
+| Run | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
+| --- | --- | --- |
+| Run 1 | `7.63 ms` | `2.01 ms` |
+| Run 2 | `4.33 ms` | `1.63 ms` |
+| Run 3 | `4.90 ms` | `1.98 ms` |
+| **Average** | **`5.62 ms`** | **`1.87 ms`** |
+
+**Interpretation:** Serving the doctor list from in-memory `node-cache` cuts the average response time by ~3x (`5.62 ms` → `1.87 ms` end-to-end, and `< 0.65 ms` server handler time) because it avoids MongoDB query round-trips and BSON deserialization on every morning-rush read.
+
+#### (c) Non-Blocking EventEmitter Console Evidence (`POST /api/v1/appointments`)
+```text
+[REMINDER] start 2026-12-08T09:03:04.874Z | appointmentNo=MS17967205848534885 doctor=Dr. Ananya Sharma date=2026-12-08 slot=11:30
+[POST] [/api/v1/appointments] [201] [36.03 ms]
+[REMINDER] done 2026-12-08T09:03:06.885Z | SMS reminder sent for MS17967205848534885
+```
+The `requestLogger` line confirms `POST /api/v1/appointments` returned `201` in `36.03 ms`, while the 2-second SMS reminder completed asynchronously ~2 seconds later (`[REMINDER] done`).
+
+#### (d) Multi-Instance Scaling Analysis (3 Backend Instances Behind a Load Balancer)
+With 3 load-balanced instances, in-process `node-cache` breaks cache consistency because each instance holds its own copy of `doctors:all` and a `PATCH` on instance A leaves stale data on instances B and C—replace it with a shared **Redis** cache so any instance reads and invalidates one central store. Likewise, an in-process `EventEmitter` only runs listeners inside the originating Node process and drops pending 2-second reminders if that instance restarts, so move background jobs to a durable message queue (**BullMQ / Redis** or **RabbitMQ**) consumed by stateless worker processes. Finally, two simultaneous `findOne()` slot-clash checks on different instances can both read "free" before either writes (TOCTOU race condition), so rely on MongoDB's atomic **partial unique index** (`{ doctorId: 1, date: 1, timeSlot: 1 }`) or a Redis distributed lock to reject the second insert with `409`. Externalizing cache, queues, and locking keeps every Express instance **stateless**, allowing horizontal scaling and safe restarts behind the load balancer.
